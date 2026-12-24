@@ -1,26 +1,25 @@
 # Container Security Workshop — Hello World
 
-A beginner-friendly, hands-on workshop demonstrating container security using a simple Python Hello World application.
+A beginner-friendly, hands-on workshop that introduces container security through a simple Python Hello World application.
 
-The workshop introduces container security concepts through practical exercises covering container images, vulnerability scanning, configuration assessment, runtime threat detection, and container hardening.
+The workshop follows the accompanying Google Colab notebook cell by cell. Participants learn how to create a containerized application, scan its image, assess its configuration, understand runtime threat detection, and apply container hardening controls.
 
-**GitHub Repository:** https://github.com/priandoyo/container
-
-**Environment:** Google Colab, Google Cloud Shell, or Ubuntu Linux VM
-
-**Level:** Beginner
+**Repository:** https://github.com/priandoyo/container  
+**Notebook:** [container.ipynb](https://github.com/priandoyo/container/blob/main/container.ipynb)  
+**Level:** Beginner  
+**Tools:** Python, Docker, Trivy, and (for the extended runtime lab) Falco
 
 ---
 
-## 1. Introduction
+## 1. Introduction: What Is Container Security?
 
-What exactly is container security?
+A container is a packaged application environment that includes the application and its dependencies. Containers commonly run using an engine such as Docker and share the host operating system's kernel.
 
-Container security is the practice of protecting containerized applications throughout their lifecycle, from image creation and configuration to runtime execution.
+**Container security** is the practice of protecting container images, configurations, runtime workloads, and the infrastructure that runs them.
 
-It is not simply installing an antivirus or endpoint detection agent inside a container.
+It does not simply mean installing an antivirus or XDR agent inside every container.
 
-A container may run successfully while still having security weaknesses, such as:
+A container can run successfully while still having important security weaknesses:
 
 - Vulnerable software packages.
 - Excessive privileges.
@@ -34,78 +33,80 @@ The objective of this workshop is to demonstrate these concepts using an intenti
 
 ### Workshop scenario
 
-Imagine a bank deploying a new application called **Hello World** inside a Docker container.
+A company deploys a small internal application called **Hello World** inside a Docker container.
 
-The application works correctly, but the bank's security team must determine whether its container environment is sufficiently protected.
+The application works correctly, but the security team needs to assess its container:
 
-Participants act as the Container Security Team.
+- Is its image vulnerable?
+- Is it running with excessive privileges?
+- Can suspicious activities be detected?
+- What security controls can reduce the impact of a compromise?
 
-Their mission is to assess, monitor, and improve the security of the container.
+Participants act as the company's Container Security Team.
 
-**The central question:**
-
-> Can we demonstrate that a simple Hello World application is running inside a properly secured container?
+**Central question: How do we assess, improve, and demonstrate the security of a simple containerized application?**
 
 ---
 
 ## 2. Workshop Objectives
 
-By completing this workshop, participants should understand five fundamental container security activities.
+By completing this workshop, participants should understand:
 
-| No. | Objective | Description |
-|---|---|---|
-| 1 | Container image security | Identify known vulnerabilities in container images. |
-| 2 | Configuration security | Identify insecure Dockerfile configurations. |
-| 3 | Runtime security | Understand how suspicious container activities can be detected. |
-| 4 | Container hardening | Apply security controls to reduce the attack surface. |
-| 5 | Security verification | Assess whether security controls are implemented effectively. |
+| Area | Learning objective |
+|---|---|
+| Container fundamentals | Explain the relationship between an application, image, container, runtime, and host. |
+| Image security | Scan an image for known vulnerabilities. |
+| Configuration security | Identify insecure settings in a Dockerfile. |
+| Runtime security | Understand how suspicious workload activity can be detected. |
+| Container hardening | Apply controls such as non-root execution, read-only filesystems, and resource limits. |
+| Security verification | Collect evidence and explain what has and has not been secured. |
 
 ---
 
 ## 3. Container Security Architecture
 
-The workshop uses a simple application deployed inside a container.
+The workshop deliberately separates the application, container environment, and security tools.
 
 ```text
-                 Security Monitoring
-                 +------------------+
-                 |      Trivy       |
-                 | Image Scanning   |
-                 | Config Scanning  |
-                 +------------------+
-                          |
-                          v
-                 +------------------+
-                 | Container Image  |
-                 |                  |
-                 | Python Runtime   |
-                 | Hello World App  |
-                 +------------------+
-                          |
-                          v
-                 +------------------+
-                 | Running Container|
-                 |                  |
-                 | Linux User       |
-                 | Filesystem       |
-                 | Capabilities     |
-                 +------------------+
-                          |
-                          v
-                 +------------------+
-                 | Linux Host       |
-                 | Docker Runtime   |
-                 +------------------+
-                          |
-                          v
-                 Runtime Monitoring
-                 +------------------+
-                 |      Falco       |
-                 | Threat Detection |
-                 +------------------+
+              Container Security Activities
+     +--------------------------------------------+
+     |                                            |
+     |  Image and Configuration     Runtime       |
+     |  Assessment                  Monitoring    |
+     |                                            |
+     |  Trivy                       Falco*        |
+     |                                            |
+     +----------------------+---------------------+
+                            |
+                            v
+                 +----------------------+
+                 |   Container Image    |
+                 |                      |
+                 | Python Runtime       |
+                 | Hello World App      |
+                 +----------------------+
+                            |
+                            v
+                 +----------------------+
+                 |  Running Container   |
+                 |                      |
+                 | Process Identity     |
+                 | Filesystem           |
+                 | Linux Capabilities   |
+                 | Resource Limits      |
+                 +----------------------+
+                            |
+                            v
+                 +----------------------+
+                 |     Linux Host       |
+                 |    Docker Runtime    |
+                 +----------------------+
+
+* Falco is introduced conceptually in Colab.
+  Actual Falco monitoring requires a suitable Linux host.
 ```
 
-The architecture introduces two different security perspectives:
+The architecture introduces two important security perspectives:
 
 **Image and configuration security**
 
@@ -130,116 +131,153 @@ This workshop uses open-source tools to demonstrate capabilities commonly found 
 | Google Colab | Execute the educational Python notebook. |
 | Google Cloud Shell / Ubuntu VM | Execute actual Docker and Falco exercises. |
 
-### Relationship with Palo Alto Networks
+---
 
-The workshop can be used to introduce concepts found in commercial container security platforms, such as Palo Alto Networks Prisma Cloud and Cortex Cloud.
+## 5. Open-Source vs. Enterprise Container Security
 
-| Workshop capability | Open-source tool | Enterprise technology example |
+Open-source tools are useful for learning and implementing focused security controls.
+
+Enterprise platforms often combine multiple capabilities, provide centralized management, integrate with broader security operations, and offer vendor support.
+
+They should not be assumed to be interchangeable or feature-for-feature equivalent.
+
+### 5.1 Capability comparison
+
+| Security capability | Open-source example | Enterprise product examples |
 |---|---|---|
-| Image vulnerability scanning | Trivy | Prisma Cloud |
-| Configuration assessment | Trivy | Prisma Cloud |
-| Runtime threat detection | Falco | Prisma Cloud |
-| Container hardening | Docker security controls | Container security policies |
-| Security monitoring | Falco event outputs | Centralized security monitoring |
+| Container image vulnerability scanning | Trivy | Palo Alto Prisma Cloud, applicable Cortex Cloud capabilities, other CNAPP platforms |
+| Image and configuration policy checks | Trivy | Prisma Cloud, other cloud-native application protection platforms |
+| Runtime threat detection | Falco | Prisma Cloud runtime protection, other workload protection products |
+| Container hardening | Docker and Linux security controls | Container platform policies and workload security controls |
+| Kubernetes security | Kubernetes native controls, Falco | CNAPP and workload protection platforms |
+| Endpoint and host detection | OSQuery and other host security tools | Cortex XDR and other EDR/XDR platforms |
+| Centralized security operations | Forward tool events to a SIEM | Cortex XSIAM, Microsoft Sentinel, Splunk |
 
-These are functional comparisons, not claims that the products provide identical functionality.
+### 5.2 Understanding Palo Alto Networks products
 
-The workshop does not require a commercial Palo Alto Networks license.
+**Prisma Cloud / Cortex Cloud**
+
+These are cloud and application security platform offerings. Depending on product edition, licensed capabilities, and deployment, they can cover areas such as cloud posture, image scanning, vulnerability management, and workload runtime protection.
+
+**Cortex XDR**
+
+Cortex XDR is primarily an extended detection and response platform. It provides endpoint and broader detection and response capabilities.
+
+It should not be treated as synonymous with a container image scanner or as proof that every container is hardened.
+
+**Cortex XSIAM**
+
+Cortex XSIAM focuses on security operations, analytics, alert correlation, and investigation across multiple security data sources.
+
+It complements container security tools but does not replace image hardening or runtime controls.
+
+### 5.3 What does each tool actually do?
+
+| Tool | Main responsibility | What it does not automatically do |
+|---|---|---|
+| Trivy | Identify known vulnerabilities and configuration issues. | Automatically fix all vulnerabilities. |
+| Falco | Detect suspicious runtime activities. | Automatically block every suspicious action. |
+| Docker | Build, run, isolate, and restrict containers. | Guarantee that applications are secure. |
+| Prisma Cloud | Provide broader cloud-native security capabilities. | Guarantee security simply because it is installed. |
+| Cortex XDR | Provide endpoint detection and response. | Replace container image scanning and hardening. |
+| Cortex XSIAM | Correlate and investigate security events. | Replace container runtime enforcement. |
+
+**Key message:** Installing a security product is not proof that a container is secure. The company needs evidence that relevant controls are configured, operating, monitored, and remediated when they fail.
 
 ---
 
-## 5. Workshop Structure
+## 6. Follow the Google Colab Notebook Cell by Cell
 
-The workshop is organized into ten cells in the Google Colab notebook.
+Open the notebook:
 
-| Cell | Activity | Description |
-|---|---|---|
-| 1 | Introduction | Explain objectives and scenario. |
-| 2 | Environment check | Check Python, operating system and Docker availability. |
-| 3 | Create Hello World application | Develop the Python application. |
-| 4 | Create Dockerfiles | Create insecure and hardened configurations. |
-| 5 | Install Trivy | Install the vulnerability scanner. |
-| 6 | Image scanning | Scan the Python base image. |
-| 7 | Configuration scanning | Assess insecure Dockerfile settings. |
-| 8 | Runtime detection | Demonstrate suspicious activity detection using Python simulation. |
-| 9 | Container hardening | Apply Docker security controls on a real Docker host. |
-| 10 | Export workshop files | Package the application and Dockerfiles. |
+[container.ipynb — Google Colab Workshop](https://github.com/priandoyo/container/blob/main/container.ipynb)
 
----
+The notebook currently contains nine cells. Follow them in order.
 
-## 6. Exercise 1 — Create the Hello World Application
+### Cell 1 — Introduction
 
-The first exercise creates a simple Python HTTP server.
+**Type:** Markdown content.
 
-The application displays:
+Introduces the workshop scenario, objectives, and tools.
+
+The scenario is intentionally simple: a company deploys a Hello World application, and the security team assesses its container.
+
+### Cell 2 — Environment Check
+
+**Type:** Python.
+
+The notebook imports Python modules and checks the execution environment.
+
+```python
+import os, platform, shutil, subprocess, textwrap, json, pathlib
+
+print("Python:", platform.python_version())
+print("Platform:", platform.platform())
+print("Docker executable available:", shutil.which("docker") is not None)
+print("Running as root:", os.geteuid() == 0)
+```
+
+It checks:
+
+- Python version.
+- Operating system and platform information.
+- Whether a Docker executable is available.
+- Whether the notebook process runs as root.
+
+**Why it matters:**
+
+The notebook runs in a managed Colab environment.
+
+A Docker client executable, if present, does not necessarily mean a usable Docker daemon is available.
+
+Colab should not be assumed to provide the host-level privileges required for a complete container runtime lab.
+
+### Cell 3 — Create the Hello World Application
+
+**Type:** Python.
+
+This cell creates the working directory and writes the application source code into `app.py`.
+
+The application uses Python's built-in HTTP server and listens on port 8080.
+
+It returns a simple HTML page containing:
 
 ```text
 Hello World!
-
 Container Security Workshop
-
-UID: 0
-GID: 0
+UID: ...
+GID: ...
 ```
 
-The application uses Python's built-in HTTP server.
+The UID and GID show the user and group under which the application process executes.
+
+This is important because container security often starts with identity and privilege.
+
+- UID 0 represents root.
+- A non-zero UID can represent a restricted application user.
+
+The code is first stored in a Python variable called `app_py`.
+
+The following line writes it to a real file:
 
 ```python
-from http.server import HTTPServer, BaseHTTPRequestHandler
-import os
-
-class Handler(BaseHTTPRequestHandler):
-
-    def do_GET(self):
-
-        body = f"""<html>
-        <h1>Hello World!</h1>
-        <p>Container Security Workshop</p>
-        <p>UID: {os.getuid()}</p>
-        <p>GID: {os.getgid()}</p>
-        </html>"""
-
-        self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.end_headers()
-        self.wfile.write(body.encode())
-
-HTTPServer(("0.0.0.0", 8080), Handler).serve_forever()
+(WORKDIR / "app.py").write_text(app_py)
 ```
 
-### Why display UID and GID?
+**Why it matters:**
 
-The application displays the Linux user and group IDs under which the application executes.
+The application source code is separate from the container image. It becomes part of the image later through the Dockerfile.
 
-This is important for demonstrating the Principle of Least Privilege.
+### Cell 4 — Create Dockerfiles
 
-For example:
+**Type:** Python.
 
-```text
-UID: 0
-```
+This cell creates two Dockerfiles:
 
-Indicates root execution.
+- `Dockerfile.insecure`
+- `Dockerfile.secure`
 
-```text
-UID: 10001
-```
-
-Indicates execution under a separate, non-root user in our example.
-
-The application itself remains unchanged. Only its execution environment changes.
-
-This demonstrates an important container security principle:
-
-**A secure container is not necessarily achieved by modifying the application. It can also be achieved by securing the environment in which the application executes.**
-
----
-
-## 7. Exercise 2 — Create Two Docker Configurations
-
-The next exercise introduces two Dockerfiles.
-
-### A. Insecure Dockerfile
+**A. Insecure Dockerfile**
 
 ```dockerfile
 FROM python:3.12-slim
@@ -257,7 +295,7 @@ CMD ["python", "app.py"]
 
 This configuration explicitly runs the application as root.
 
-### B. Hardened Dockerfile
+**B. Hardened Dockerfile**
 
 ```dockerfile
 FROM python:3.12-slim
@@ -275,9 +313,7 @@ EXPOSE 8080
 CMD ["python", "app.py"]
 ```
 
-This configuration introduces a non-root user.
-
-### Comparison
+This configuration creates and uses a non-root user.
 
 | Configuration | Insecure | Hardened |
 |---|---|---|
@@ -286,39 +322,35 @@ This configuration introduces a non-root user.
 | UID | 0 | 10001 |
 | Application | Hello World | Hello World |
 
-The application is identical in both configurations.
+The application is identical in both configurations. Only the execution environment changes.
 
-The objective is to demonstrate how container configuration affects security.
+**Why it matters:**
 
----
+Running as non-root follows the Principle of Least Privilege. It reduces the privileges available to a process if the application is compromised.
 
-## 8. Exercise 3 — Container Image Vulnerability Scanning
+It does not, by itself, make the entire container secure.
 
-**Tool: Trivy**
+### Cell 5 — Install Trivy
 
-Container images include more than application source code.
+**Type:** Python with a shell command.
 
-They also contain software packages, operating system components, libraries, and runtime dependencies.
+This cell downloads and installs Trivy using its official installation script.
 
-These components can contain known security vulnerabilities.
+It then checks the installed version.
 
-For example:
+Trivy is an open-source security scanner. In this workshop, it is used for image vulnerability scanning and Dockerfile configuration assessment.
 
-```text
-Python container image
-|
-+-- Hello World application
-|
-+-- Python runtime
-|
-+-- System libraries
-|
-+-- Linux operating system packages
-```
+**Why it matters:**
 
-Trivy can identify known vulnerabilities in the image.
+Security assessment needs a tool that can inspect the software components and configuration used by a workload.
 
-### Command
+For production or repeatable training environments, use a pinned and verified Trivy release rather than automatically installing the latest version.
+
+### Cell 6 — Scan the Container Image
+
+**Type:** Python.
+
+This cell runs:
 
 ```bash
 trivy image \
@@ -328,54 +360,35 @@ trivy image \
   python:3.12-slim
 ```
 
-### Expected findings
+It scans the remote `python:3.12-slim` base image for known vulnerabilities.
 
-The scan can report:
+It does not require a local Docker daemon for this remote-image scan.
+
+Trivy may report:
 
 | Field | Description |
 |---|---|
 | Vulnerability ID | CVE identifier. |
 | Package | Affected software package. |
-| Installed version | Currently installed version. |
+| Installed version | Currently installed package version. |
 | Severity | Critical, High, Medium or Low. |
 | Fixed version | Version containing an available fix, if known. |
 
+**Why it matters:**
+
+An application can be correctly developed but still inherit vulnerable operating-system packages or runtime dependencies from its base image.
+
 Actual results depend on the image version and vulnerability database.
 
-### Discussion
+**Discussion question:**
 
-Participants should consider:
+What should the development or security team do when a critical vulnerability is identified in the base image?
 
-1. Does the container image contain known vulnerabilities?
-2. Are any vulnerabilities critical or high severity?
-3. Is a fixed version available?
-4. Should the image be approved for deployment?
+### Cell 7 — Scan Dockerfile Configuration
 
-**Learning objective:** Understand that an application can be correctly developed but still inherit vulnerable components from its base image.
+**Type:** Python.
 
----
-
-## 9. Exercise 4 — Container Configuration Assessment
-
-**Tool: Trivy**
-
-Image vulnerability scanning is not sufficient.
-
-We must also examine how the container is configured.
-
-For example:
-
-```dockerfile
-USER root
-```
-
-This explicitly runs the application as root.
-
-An attacker exploiting the application may obtain root privileges within the container.
-
-This increases the potential impact of a compromise.
-
-### Scan the insecure Dockerfile
+This cell runs Trivy configuration scanning against the intentionally insecure Dockerfile:
 
 ```bash
 trivy config \
@@ -383,9 +396,9 @@ trivy config \
   /content/container-security-lab
 ```
 
-### Security assessment
+It assesses configuration issues rather than scanning installed packages for CVEs.
 
-Participants should investigate:
+Participants should examine:
 
 - Does the container execute as root?
 - Is the base image version controlled?
@@ -393,142 +406,59 @@ Participants should investigate:
 - Does the application require a writable filesystem?
 - Are sensitive credentials embedded in the image?
 
-### Learning objective
+**Why it matters:**
 
-Understand the difference between software vulnerability scanning and configuration security assessment.
+Image vulnerability scanning and configuration assessment answer different questions.
 
----
+Both are needed for a broader security review.
 
-## 10. Exercise 5 — Runtime Threat Detection
+### Cell 8 — Runtime Threat Detection Simulation
 
-**Tool: Falco (concept demonstration)**
+**Type:** Python.
 
-Container security does not end when an image passes vulnerability scanning.
+This cell introduces runtime detection concepts using predefined synthetic events.
 
-We must also monitor activities occurring while the container is running.
+The sample events represent activities such as:
 
-Consider a scenario where an application container unexpectedly:
+- An application process reading its own application file.
+- A root shell writing to a sensitive directory.
+- A utility such as `curl` being executed.
 
-- Executes a shell.
-- Runs a suspicious utility.
-- Modifies sensitive system files.
-- Executes processes under root privileges.
+A Python function evaluates those events against simple rules and prints alerts.
 
-These activities may indicate suspicious behavior.
+Example rules include:
 
-### Falco
+- Detect a process running as root.
+- Detect writes under `/etc` or `/usr`.
+- Detect execution of selected utilities.
 
-Falco is an open-source runtime security tool that monitors system activity using kernel-level event sources and applies security rules to identify suspicious behavior.
+**Why it matters:**
 
-However, the Google Colab notebook uses a Python-based simulation rather than an actual Falco deployment.
+Vulnerability and configuration scanning take place before or during deployment assessment.
 
-### Example simulated events
+Runtime security focuses on what happens while the workload is executing.
 
-```python
-events = [
-    {
-        "user": "appuser",
-        "process": "python",
-        "action": "read",
-        "path": "/app/app.py"
-    },
-    {
-        "user": "root",
-        "process": "sh",
-        "action": "write",
-        "path": "/etc/unauthorized-change"
-    },
-    {
-        "user": "root",
-        "process": "curl",
-        "action": "execute",
-        "path": "/usr/bin/curl"
-    }
-]
-```
+**Important limitation:**
 
-### Detection rules
+This is a teaching simulation, not Falco.
 
-```python
-def detect(event):
+The events are predefined Python dictionaries. The cell does not observe actual processes, containers, or Linux kernel events.
 
-    alerts = []
+For a live runtime demonstration, install Falco on a suitable Linux VM and configure rules to observe actual system activity.
 
-    if event["user"] == "root":
-        alerts.append("Root execution detected")
+### Cell 9 — Container Hardening
 
-    if event["action"] == "write" and event["path"].startswith(("/etc/", "/usr/")):
-        alerts.append("Sensitive directory modification")
+**Type:** Command reference.
 
-    if event["process"] in ["curl", "wget", "nc"]:
-        alerts.append("Suspicious utility execution")
+This cell provides Docker commands for a real Docker host, such as a suitable Ubuntu VM.
 
-    return alerts
-```
-
-### Example output
-
-```text
-SECURITY ALERT: Root execution detected
-
-SECURITY ALERT: Sensitive directory modification
-
-SECURITY ALERT: Suspicious utility execution
-```
-
-These alerts illustrate the intended detection logic, not actual Falco output.
-
-### Learning objective
-
-Understand the runtime detection process:
-
-```text
-Observe Activity
-       |
-       v
-Evaluate Security Rules
-       |
-       v
-Identify Suspicious Behavior
-       |
-       v
-Generate Security Alert
-```
-
-**Important:** This Python exercise uses predefined synthetic events. It does not monitor actual Linux kernel events or container processes.
-
-For actual runtime monitoring, deploy Falco on a suitable Linux host.
-
----
-
-## 11. Exercise 6 — Container Hardening
-
-The next exercise applies security controls to the container.
-
-The objective is to reduce the attack surface and limit the potential consequences of application compromise.
-
-### Security controls
-
-| Control | Purpose |
-|---|---|
-| Non-root user | Reduce execution privileges. |
-| Read-only filesystem | Prevent unauthorized filesystem modifications. |
-| Drop Linux capabilities | Reduce available kernel privileges. |
-| No new privileges | Prevent privilege escalation through supported mechanisms. |
-| Memory limits | Restrict memory consumption. |
-| CPU limits | Restrict CPU consumption. |
-
-### Build the hardened container
-
-Execute on a real Docker host:
+Build the hardened image:
 
 ```bash
-docker build \
-  -f Dockerfile.secure \
-  -t hello-secure .
+docker build -f Dockerfile.secure -t hello-secure .
 ```
 
-### Run with security restrictions
+Run it with additional restrictions:
 
 ```bash
 docker run -d \
@@ -542,182 +472,176 @@ docker run -d \
   hello-secure
 ```
 
-### Verify execution privileges
+Verify the process identity:
 
 ```bash
 docker exec hello-secure id
-```
-
-Expected user:
-
-```text
-uid=10001(appuser)
-```
-
-### Inspect the container
-
-```bash
 docker inspect hello-secure
 ```
 
-### Test filesystem restrictions
+The controls demonstrate:
+
+| Docker control | Purpose |
+|---|---|
+| Non-root user in Dockerfile | Reduces process privileges. |
+| `--read-only` | Makes the container root filesystem read-only. |
+| `--cap-drop ALL` | Removes Linux capabilities from the container. |
+| `no-new-privileges` | Prevents processes from gaining additional privileges through supported mechanisms. |
+| `--memory 128m` | Sets a memory limit. |
+| `--cpus 0.5` | Limits CPU allocation. |
+
+Test a filesystem write:
 
 ```bash
 docker exec hello-secure touch /app/test.txt
 ```
 
-Expected result:
+The operation should fail because the root filesystem is read-only.
 
-```text
-Read-only file system
-```
+**Why it matters:**
 
-The container should reject this filesystem modification.
+These are actual runtime restrictions when applied by Docker on a suitable host. They are not merely scanner findings.
 
-Note that application compatibility must be tested before enforcing a read-only filesystem. Applications requiring temporary writable storage may need an explicitly configured temporary filesystem.
-
-### Learning objective
-
-Understand how security controls can restrict what an application is allowed to do inside a container.
+The sample application should be tested for compatibility. Some applications require writable temporary directories; configure explicit temporary storage where necessary.
 
 ---
 
-## 12. Google Colab vs Google Cloud Shell
+## 7. Where to Run the Exercises
 
-The workshop uses Google Colab for the Python-based learning exercises.
+Google Colab is useful for the Python notebook and remote Trivy scans.
 
-However, actual container runtime security requires an appropriate Linux environment.
+It is not a dependable general-purpose Docker host and does not provide the kernel access needed for real Falco monitoring.
 
-| Capability | Google Colab | Google Cloud Shell | Ubuntu VM |
+| Activity | Google Colab | Google Cloud Shell | Dedicated Ubuntu VM |
 |---|---|---|---|
-| Python execution | Yes | Yes | Yes |
-| Trivy image scanning | Yes | Yes | Yes |
-| Trivy configuration scanning | Yes | Yes | Yes |
-| Docker build and run | Not supported as a dependable Docker host | Environment-dependent | Yes |
-| Container hardening | Simulation / explanation | Environment-dependent | Yes |
-| Actual Falco monitoring | No | Not guaranteed | Yes, with appropriate kernel access |
+| Python notebook | Yes | Yes | Yes |
+| Remote Trivy image scan | Yes | Yes | Yes |
+| Trivy configuration scan | Yes | Yes | Yes |
+| Docker build and run | Not a dependable supported environment | Check Docker and daemon permissions | Yes |
+| Container hardening | Explanation / command reference | Environment-dependent | Yes |
+| Actual Falco monitoring | No | Not guaranteed | Yes, with suitable kernel access |
 
-### Recommended approach
+### Recommended learning path
 
-**Google Colab**
+**Stage A — Google Colab**
 
-Use for:
-- Introduction to container security.
-- Hello World application creation.
-- Trivy image scanning.
-- Trivy configuration scanning.
-- Python-based runtime detection simulation.
-- Security assessment exercises.
+Run notebook Cells 1–8 to understand the application, image scanning, configuration assessment, and runtime detection concepts.
 
-**Ubuntu VM / Google Compute Engine**
+**Stage B — Ubuntu VM or suitable Google Compute Engine VM**
 
-Use for:
-- Actual Docker image building.
-- Container execution.
-- Container hardening.
-- Falco installation.
-- Actual runtime threat detection.
+Complete Cell 9 and extend the exercise with real Docker execution and Falco runtime monitoring.
 
-Google Cloud Shell is useful for command-line exercises, but its host-level Docker and kernel permissions should be checked before relying on it for runtime monitoring.
+Google Cloud Shell can be used for command-line work where its available permissions and runtime support the required operations.
 
 ---
 
-## 13. Container Security Lifecycle
+## 8. Container Security Lifecycle
 
-The workshop introduces a simplified container security lifecycle.
+The workshop follows a simplified lifecycle:
 
 ```text
-       BUILD
-         |
-         v
-       SCAN
-         |
-         v
-      ASSESS
-         |
-         v
-      MONITOR
-         |
-         v
-      HARDEN
-         |
-         v
-      VERIFY
+      BUILD
+        |
+        v
+      SCAN
+        |
+        v
+     ASSESS
+        |
+        v
+     MONITOR
+        |
+        v
+     HARDEN
+        |
+        v
+     VERIFY
 ```
 
-| Stage | Activity | Example |
+| Stage | Example | Main question |
 |---|---|---|
-| Build | Create container image | Docker |
-| Scan | Identify vulnerabilities | Trivy |
-| Assess | Identify insecure configurations | Trivy |
-| Monitor | Detect suspicious activities | Falco |
-| Harden | Apply security controls | Docker |
-| Verify | Confirm security improvements | Trivy and Docker inspection |
+| Build | Docker | What is included in the image? |
+| Scan | Trivy image | Does it contain known vulnerabilities? |
+| Assess | Trivy config | Is the configuration insecure? |
+| Monitor | Falco | Is suspicious behavior occurring? |
+| Harden | Docker controls | Can privileges and attack surface be reduced? |
+| Verify | Scanner and runtime inspection | Are controls actually effective? |
 
-This is an educational lifecycle rather than a formal or exhaustive container security framework.
+This is an educational lifecycle for the workshop, not a formal or exhaustive security framework.
 
 ---
 
-## 14. Final Workshop Assessment
+## 9. Workshop Discussion and Assessment
 
-Participants should compare the original and hardened container configurations.
+Participants should be able to explain:
 
-| Security Domain | Initial Condition | Improved Condition |
-|---|---|---|
-| Image security | Not assessed | Trivy vulnerability scan |
-| Configuration | Root execution | Non-root execution |
-| Runtime monitoring | Not monitored | Detection exercise |
-| Filesystem | Writable by default | Read-only configuration |
-| Linux capabilities | Default capabilities | Capabilities dropped |
-| Privilege escalation | Not explicitly restricted | No-new-privileges |
-| Resource consumption | No explicit limits | CPU and memory limits |
+1. Why is a working application not necessarily a secure container?
+2. What is the difference between a container image and a running container?
+3. Why does running as root increase risk?
+4. What is the difference between image vulnerability scanning and configuration assessment?
+5. What can runtime monitoring detect that image scanning cannot?
+6. Why does a Falco alert not automatically mean an attack has been prevented?
+7. What does a read-only filesystem protect?
+8. Why are Linux capabilities relevant to container security?
+9. Why is installing a commercial security product not sufficient evidence of security?
+10. What evidence would demonstrate that container security controls are effective?
 
-### Expected outcomes
+### Expected assessment evidence
 
-At the end of this workshop, participants should understand:
+| Area | Evidence |
+|---|---|
+| Image security | Trivy vulnerability scan output |
+| Configuration security | Trivy Dockerfile assessment |
+| Runtime detection concept | Python simulated alert output |
+| Container identity | Docker process UID/GID inspection |
+| Filesystem restriction | Failed write attempt in read-only container |
+| Privilege restrictions | Docker inspection of security settings |
+| Resource controls | Docker CPU and memory configuration |
 
-1. A working container is not necessarily a secure container.
-2. Container security is broader than installing an antivirus or XDR agent.
-3. Image scanning identifies known vulnerabilities but does not automatically fix them.
-4. Configuration assessment identifies insecure settings.
-5. Runtime monitoring helps detect suspicious activities.
-6. Container hardening reduces privileges and limits potential damage.
-7. Security products support security operations, but their installation alone does not prove that a container is secure.
+The current Colab notebook provides real Trivy scans and a runtime detection simulation.
+
+The live Docker and Falco evidence must be collected separately on a suitable Linux host.
 
 ---
 
-## 15. Open-Source and Enterprise References
+## 10. References and Documentation
 
 ### Open-source tools
 
 - [Docker](https://www.docker.com/)
+- [Docker Engine Security](https://docs.docker.com/engine/security/)
 - [Trivy](https://trivy.dev/)
+- [Trivy Documentation](https://trivy.dev/latest/)
 - [Falco](https://falco.org/)
+- [Falco Documentation](https://falco.org/docs/)
 - [OWASP Docker Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html)
 
-### Enterprise security platforms
+### Enterprise platforms
 
 - [Palo Alto Networks Prisma Cloud](https://www.paloaltonetworks.com/prisma/cloud)
 - [Palo Alto Networks Cortex Cloud](https://www.paloaltonetworks.com/cortex/cloud)
+- [Palo Alto Networks Cortex XDR](https://www.paloaltonetworks.com/cortex/cortex-xdr)
+- [Microsoft Defender for Cloud](https://learn.microsoft.com/en-us/azure/defender-for-cloud/)
+- [Wiz](https://www.wiz.io/)
+- [Aqua Security](https://www.aquasec.com/)
+- [Sysdig](https://sysdig.com/)
 
-### Technical documentation
+### Kubernetes security
 
-- [Docker Engine Security](https://docs.docker.com/engine/security/)
-- [Falco Documentation](https://falco.org/docs/)
-- [Trivy Documentation](https://trivy.dev/latest/)
 - [Kubernetes Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/)
+- [Kubernetes Security Overview](https://kubernetes.io/docs/concepts/security/)
 
 ---
 
-## 16. Conclusion
+## 11. Conclusion
 
-Container security is not about installing a security product and assuming that the container is protected.
+Container security is not simply about installing a security product and assuming that a workload is protected.
 
-It is about understanding the security posture of the container, identifying weaknesses, monitoring activities, enforcing appropriate controls, and verifying their effectiveness.
+It requires understanding what is inside the image, how the container is configured, what the application can access, what happens at runtime, and whether security controls are actually enforced.
 
-Using a simple Hello World application, this workshop demonstrates the fundamental concepts of container security without requiring a complex application architecture or a commercial security platform.
+This workshop uses a simple Hello World application to demonstrate the core principles without requiring a complex application architecture or a commercial security license.
 
-**A simple application. A real container. Multiple layers of security.**
+**A simple application. A real security assessment. Multiple layers of protection.**
 
 ---
 
